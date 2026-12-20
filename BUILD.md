@@ -18,6 +18,8 @@ checks that the imported C++ symbols are present in that Special K binary.
 It does not execute the supplied DLL and does not modify the game folder.
 The ImGui 1.50 headers are included under `third_party/` with their license
 and pinned upstream source revision.
+The [miniz inflate decoder](third_party/miniz/README.md) is compiled into
+UnX. The DLL embeds its license. Building requires no game data.
 
 The results are `artifacts/Win32/Release/unx.dll`, `unx.pdb`, and `unx.map`.
 Keep the PDB and map with the DLL for crash analysis. `-Configuration Debug` and
@@ -35,7 +37,7 @@ the resulting DLL with the installed game.
 
 ## Tests
 
-Run the scanner, PE validation, and memory access tests from PowerShell:
+Run the scanner, memory, input, panel layout and decoder tests from PowerShell.
 
 ```powershell
 .\scripts\test.ps1
@@ -54,7 +56,8 @@ To also check every signature against the installed game and any local
 .\scripts\test.ps1 -GameDirectory 'J:\SteamLibrary\steamapps\common\FINAL FANTASY FFX&FFX-2 HD Remaster'
 ```
 
-This reads the PE executable sections and reports signature counts, RVAs, and
-file hashes. It does not launch or modify any game files. A unique signature
-and passing unit tests still require an in-game test of speed changes and
-the affected hotkeys.
+This reads the PE executable sections and reports signature counts, RVAs and
+file hashes. When `data/FFX_Data.vbf` is present, the tests render all 102
+portraits and check the fonts, labels, counters and 13 regional lists in
+eight languages. The tests read the archive in memory and leave the game
+and save files untouched. Test input and presentation in a running game too.

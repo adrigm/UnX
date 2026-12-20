@@ -86,7 +86,7 @@ SKX_D3D11_EnableFullscreen_pfn  SKX_D3D11_EnableFullscreen = nullptr;
 
 extern wchar_t* UNX_GetExecutableName (void);
 
-static bool
+bool
 UNX_IsWineRuntime (void)
 {
   // Wine (including Proton) exposes this symbol in ntdll. Inspect the loaded
@@ -130,6 +130,13 @@ struct {
 struct {
   unx::ParameterBool*    disable_timing_hacks;
 } compatibility;
+
+static struct {
+  unx::ParameterBool lightning;
+  unx::ParameterBool bestiary;
+  unx::ParameterStringW corner;
+  unx::ParameterInt mode;
+} panels;
 
 struct {
   struct {
@@ -711,6 +718,17 @@ UNX_LoadConfig (std::wstring name)
   extern wchar_t* UNX_GetExecutableName (void);
   if (StrStrIW (UNX_GetExecutableName (), L"ffx.exe"))
   {
+    panels.lightning.register_to_ini (booster_ini, L"Panels.FFX", L"Lightning");
+    panels.bestiary.register_to_ini  (booster_ini, L"Panels.FFX", L"Bestiary");
+    panels.corner.register_to_ini    (booster_ini, L"Panels.FFX", L"LightningCorner");
+    panels.mode.register_to_ini      (booster_ini, L"Panels.FFX", L"LightningMode");
+    panels.lightning.load (config.panels.lightning);
+    panels.bestiary.load  (config.panels.bestiary);
+    panels.corner.load    (config.panels.lightning_corner);
+    panels.mode.load      (config.panels.lightning_mode);
+    if (config.panels.lightning_mode < 0 || config.panels.lightning_mode > 2)
+      config.panels.lightning_mode = 1;
+
     booster.ffx.entire_party_earns_ap->load (config.cheat.ffx.entire_party_earns_ap);
     booster.ffx.permanent_sensor->load      (config.cheat.ffx.permanent_sensor);
     booster.ffx.playable_seymour->load      (config.cheat.ffx.playable_seymour);
@@ -772,6 +790,19 @@ UNX_LoadConfig (std::wstring name)
 #include <imgui/imgui.h>
 #include "specialk_imgui.h"
 
+// Keep the in-game choice separate from the manager switch. Save at the
+// button edge as fast exit can skip normal shutdown.
+void
+UNX_SaveLightningMode (int mode)
+{
+  if (mode == config.panels.lightning_mode || booster_ini == nullptr)
+    return;
+
+  config.panels.lightning_mode = mode;
+  panels.mode.store (mode);
+  booster_ini->write (booster_ini->get_filename ());
+}
+
 void
 UNX_SaveConfig (std::wstring name, bool close_config)
 {
@@ -800,6 +831,11 @@ UNX_SaveConfig (std::wstring name, bool close_config)
   extern wchar_t* UNX_GetExecutableName (void);
   if (StrStrIW (UNX_GetExecutableName (), L"ffx.exe"))
   {
+    panels.lightning.store (config.panels.lightning);
+    panels.bestiary.store  (config.panels.bestiary);
+    panels.corner.store    (config.panels.lightning_corner);
+    panels.mode.store      (config.panels.lightning_mode);
+
     compatibility.disable_timing_hacks->store (config.cheat.ffx.disable_timing_hacks);
 
     booster.ffx.entire_party_earns_ap->store  (config.cheat.ffx.entire_party_earns_ap);

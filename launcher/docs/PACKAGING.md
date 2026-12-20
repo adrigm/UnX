@@ -1,7 +1,7 @@
 # Offline payload and native packages
 
-Manager **1.0.1** bundles the original UnX runtime and the corrected Win32
-UnX **0.10.0** plugin. Mod and manager use separate version numbers.
+Manager **1.1.0** bundles the original UnX runtime and the Win32
+UnX **0.11.0** plugin. Mod and manager use separate version numbers.
 The installation payload is assembled from the official
 [UnX 0.9.1.9 distribution](https://github.com/Kaldaien/UnX/releases/download/unx_091/UnX_0_9_1_9.7z),
 the package selected by upstream `version.ini`. Its archive is 13,967,265 bytes

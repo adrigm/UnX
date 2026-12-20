@@ -1,17 +1,18 @@
 # UnX Manager
 
-Manager **1.0.1** bundles UnX **0.10.0**. It is a portable, English-language
+Manager **1.1.0** bundles UnX **0.11.0**. It is a portable
 installer and configuration editor for Untitled Project X and the Steam edition
 of Final Fantasy X/X-2 HD Remaster.
 
 ## Use
 
-1. Start `UnX-Manager-1.0.1-windows-x64.exe` on Windows, or mark the Linux
+1. Start `UnX-Manager-1.1.0-windows-x64.exe` on Windows, or mark the Linux
    AppImage executable and start it.
 2. Select the detected Steam installation, or use **Browse** to choose the
    folder containing `FFX.exe` and `FFX-2.exe`.
-3. Choose the settings you want. **Gameplay** includes full-party AP, playable
-   Seymour, Sensor, and speed settings. **Languages** provides global and
+3. Choose the settings you want. **Gameplay** includes the FFX lightning
+   counter, its position and the capture bestiary, along with full-party AP,
+   playable Seymour, Sensor and speed settings. **Languages** provides global and
    per-game choices for voices, videos and sound effects.
 4. Close the game and select **Install & apply settings**. Existing installs
    show **Update & apply settings** or **Apply settings** as appropriate.
@@ -33,8 +34,10 @@ and remaining gameplay coverage.
 
 ## Configuration and recovery
 
-- 125 documented controls: 62 active UnX settings and 63 relevant Special K
+- 128 documented controls covering 65 active UnX settings and 63 relevant Special K
   settings, with a search box and keyboard/controller shortcut editing.
+- The [three field panel settings](../docs/FFX-PANELS.md) follow the text
+  language in FFX's `GameSetting.ini`. The rest of the manager is in English.
 - Existing INI comments, unknown keys, and UTF-16 encoding are preserved.
 - Per-game language overrides stay separate from the master language.
 - Changes remain in the workspace until applied. Switching installations or

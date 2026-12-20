@@ -100,11 +100,12 @@ function updateDestination() {
   refreshFooter();
 }
 async function refreshFolder(gameDir) {
-  state.gameDir = gameDir; state.inspection = null; state.settingsWarnings = []; updateDestination();
+  state.gameDir = gameDir; state.inspection = null; state.settingsWarnings = []; state.panelText = null; updateDestination();
   state.inspection = await api.inspect(gameDir);
   if (valid()) {
     const loaded = await api.loadSettings(gameDir);
     state.settingsWarnings = loaded.warnings || [];
+    state.panelText = loaded.panelText;
     state.values = { ...defaults(), ...(loaded.values || loaded) }; state.saved = { ...state.values };
     state.backups = await api.listBackups(gameDir);
   }
@@ -149,7 +150,7 @@ function renderSetup(content) {
   ]));
   grid.append(installation);
   const overview = element('article', 'panel'); overview.append(element('h2', '', 'Installation details'));
-  overview.append(summaryLine('Platform', state.platform === 'linux' ? 'Linux · Steam / Proton' : 'Windows · Steam'), summaryLine('Mod version', '0.10.0'), summaryLine('Offline package', state.payloadAvailable ? 'Included' : 'Not prepared'), summaryLine('Backup protection', 'Automatic'), summaryLine('Configuration', `${state.schema.settings.length} available settings`));
+  overview.append(summaryLine('Platform', state.platform === 'linux' ? 'Linux · Steam / Proton' : 'Windows · Steam'), summaryLine('Mod version', '0.11.0'), summaryLine('Offline package', state.payloadAvailable ? 'Included' : 'Not prepared'), summaryLine('Backup protection', 'Automatic'), summaryLine('Configuration', `${state.schema.settings.length} available settings`));
   const warningItems = warnings();
   if (warningItems.length) { const list = element('ul', 'warning-list'); for (const warning of warningItems) list.append(element('li', '', warning)); overview.append(list); }
   if (!state.payloadAvailable) overview.append(element('p', 'footnote', 'The developer payload has not been prepared. Build the bundled runtime before installing.'));
@@ -163,6 +164,12 @@ function changeSetting(setting, value, card) {
   refreshFooter();
 }
 function renderSetting(setting) {
+  const translation = setting.section === 'Panels.FFX' ? state.panelText : null;
+  if (translation?.[setting.key]) {
+    const [label, description] = translation[setting.key];
+    const options = setting.options?.map((item) => ({ ...item, label: translation[item.value] }));
+    setting = { ...setting, label, description, options };
+  }
   const value = controlValue(setting);
   const card = element('div', `setting-card${value !== state.saved[setting.id] ? ' modified' : ''}`);
   const heading = element('div', 'setting-heading'); const copy = element('div', 'setting-copy'); const label = element('label', 'setting-label', setting.label);
@@ -207,8 +214,8 @@ function renderSetting(setting) {
   control.id = `setting-${setting.id}`; control.setAttribute('data-setting', setting.id); control.disabled = state.busy || settingUnavailable(setting);
   control.setAttribute('aria-describedby', `help-${setting.id}`); copy.querySelector('.setting-help').id = `help-${setting.id}`;
   const meta = element('div', 'setting-meta');
-  if (setting.restartRequired) meta.append(element('span', '', 'Applied next time you start the game'));
-  const marker = element('span', 'modified-mark', 'MODIFIED'); marker.hidden = value === state.saved[setting.id]; meta.append(marker); card.append(meta);
+  if (setting.restartRequired) meta.append(element('span', '', translation?.restart || 'Applied next time you start the game'));
+  const marker = element('span', 'modified-mark', translation?.modified || 'MODIFIED'); marker.hidden = value === state.saved[setting.id]; meta.append(marker); card.append(meta);
   return card;
 }
 function applyPreset(kind) {
@@ -225,7 +232,12 @@ function applyPreset(kind) {
 }
 function renderSettings(content) {
   const search = state.search.trim().toLowerCase();
-  const matching = state.schema.settings.filter((setting) => search ? [setting.label, setting.description, setting.section, setting.key].join(' ').toLowerCase().includes(search) : setting.category === state.page);
+  const matching = state.schema.settings.filter((setting) => {
+    if (!search) return setting.category === state.page;
+    const localized = setting.section === 'Panels.FFX' && state.panelText?.[setting.key];
+    return [setting.label, setting.description, setting.section, setting.key, ...(localized || [])]
+      .join(' ').toLowerCase().includes(search);
+  });
   if (!search && ['gameplay', 'languages'].includes(state.page)) {
     const presets = element('div', 'presets');
     const items = state.page === 'gameplay' ? [['recommended', '↺ Recommended defaults'], ['party', '+ Full-party AP']] : [['english', 'English voices'], ['japanese', 'Japanese voices']];

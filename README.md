@@ -1,13 +1,25 @@
 # ***"Untitled" Project X***
 Technical Fixes and Enhancements for ***Final Fantasy X | X-2 HD Remaster***
 
-### UnX 0.10.0 and Manager 1.0.1 for Windows and Linux
+### FFX field panels in UnX 0.11.0 and Manager 1.1.0
 
-The new [UnX Manager](launcher/README.md) installs the complete mod runtime,
-detects Steam libraries, and exposes 125 English-language configuration options.
-It includes backups, restoration, repair, per-game language settings, shortcut
-editing, and Steam launch controls. Portable `.exe` and `.AppImage` builds are
-available from the [GitHub release](https://github.com/adrigm/UnX/releases/tag/v0.10.0).
+Open **Gameplay** in [UnX Manager](launcher/README.md) to enable either
+panel independently. Both are on by default and use the game's text language.
+
+- **L3** cycles the Thunder Plains counter through compact, full and off.
+  Compact shows consecutive dodges. Full adds your best streak, bolts,
+  dodges and hits. UnX remembers the last mode, including off.
+- **R3** opens the bestiary on the right. It follows the current Monster Arena
+  region and shows portraits, names and progress out of ten for each fiend.
+  Press **R3**, **Circle** or **B** to close it. Movement stays available.
+
+The [field panel guide](docs/FFX-PANELS.md) covers controls, language selection,
+positioning and troubleshooting. This source version has 128 manager settings.
+
+### Previous release for Windows and Linux
+
+The [0.10.0 release](https://github.com/adrigm/UnX/releases/tag/v0.10.0)
+contains Manager 1.0.1 and predates the field panels.
 UnX 0.10.0 disables the legacy texture cache under Wine/Proton to avoid the
 SteamOS startup crash; texture injection stays available and native Windows
 cache behavior is preserved. The obsolete Special K updater is disabled.

@@ -1,6 +1,6 @@
 # Settings catalog audit
 
-`launcher/shared/settings-schema.json` contains **125 settings**: **62 active UnX settings** and **63 relevant legacy Special K settings**. All labels, descriptions, and choice labels are English. Internal INI names and shortcut tokens retain the spelling consumed by the mod.
+`launcher/shared/settings-schema.json` contains **128 settings** covering **65 active UnX settings** and **63 relevant legacy Special K settings**. The three FFX field panel controls use the game's selected text language when available. Other controls use English. Internal INI names and shortcut tokens retain the spelling consumed by the mod.
 
 The catalog was checked against the current `UnX/config.cpp`, `config.h`, `input.cpp`, `input.h`, `language.cpp`, `window.cpp`, and `parameter.h`, the installed default INIs, and the matching legacy Special K source at [commit 9e51df0](https://github.com/SpecialKO/SpecialK/tree/9e51df067e46b5cb45da08b224f51fd1059b9785). Every listed Special K section/key has a `ConfigEntry` registration in that source. Every UnX parameter registration is either included or explicitly excluded below.
 
@@ -8,7 +8,7 @@ The catalog was checked against the current `UnX/config.cpp`, `config.h`, `input
 
 | Category | Settings |
 | --- | ---: |
-| Gameplay | 7 |
+| Gameplay | 10 |
 | Languages | 12 |
 | Input | 36 |
 | Display | 16 |
@@ -17,7 +17,7 @@ The catalog was checked against the current `UnX/config.cpp`, `config.h`, `input
 
 | INI file | Settings |
 | --- | ---: |
-| `UnX_Booster.ini` | 6 |
+| `UnX_Booster.ini` | 9 |
 | `UnX.ini` | 12 |
 | `UnX_Language.ini` | 12 |
 | `UnX_Gamepad.ini` | 32 |
@@ -88,7 +88,9 @@ Controller strings join recognized button tokens with `+`. The parser accepts th
 
 DirectInput mappings are one-based button numbers, with the source defaults `X=1`, `A=2`, `B=3`, `Y=4`, `LB=5`, `RB=6`, `LT=7`, `RT=8`, `Back=9`, `Start=10`, `LS=11`, and `RS=12`. The supported launcher choices are 1 through 16. Higher numbers overlap the old axis encoding; negative axis mappings are not applied by the active DirectInput remapping path. These mappings do not remap native XInput button assignments.
 
-`GamepadSlot=-1` currently resolves to XInput slot 0. `SlotReassignment` should contain a permutation of `0,1,2,3`. `PlaceholderMask` uses bits 1, 2, 4, and 8 for those four slots. Keep Special K's XInput integration enabled to retain UnX controller combinations. The dedicated haptic-warning compatibility filter has no user-facing INI toggle and does not require disabling controller support or vibration.
+`GamepadSlot=-1` resolves to XInput slot 0. In automatic mode on native Windows, the FFX panels also accept other XInput and supported Sony pads. `SlotReassignment` should contain a permutation of `0,1,2,3`. `PlaceholderMask` uses bits 1, 2, 4, and 8 for those four slots. Keep Special K's XInput integration enabled to retain UnX controller combinations. The dedicated haptic-warning compatibility filter has no user-facing INI toggle and does not require disabling controller support or vibration.
+
+The [FFX panels](../../docs/FFX-PANELS.md) store `Panels.FFX / LightningMode` in `UnX_Booster.ini` on L3. This in-game preference stays outside the manager schema so applying settings preserves the last mode.
 
 `Ctrl+Shift+Q` is a hardcoded quickload action in the source, not a persisted configurable keybind; it is documented here rather than offered as a fake setting. The same applies to transient current speed, time-stop state, free-look state, one-shot kickstart, and soft reset: their configurable shortcuts are in the catalog, but the action state is not an INI setting.
 
@@ -131,6 +133,9 @@ The JSON is authoritative. This table provides a compact audit trail of every pe
 
 | ID | INI file | Section / key | Default |
 | --- | --- | --- | --- |
+| `gameplay.lightningPanel` | `UnX_Booster.ini` | `Panels.FFX / Lightning` | `true` |
+| `gameplay.bestiary` | `UnX_Booster.ini` | `Panels.FFX / Bestiary` | `true` |
+| `gameplay.lightningCorner` | `UnX_Booster.ini` | `Panels.FFX / LightningCorner` | `left` |
 | `gameplay.partyAp` | `UnX_Booster.ini` | `Boost.FFX / EntirePartyEarnsAP` | `false` |
 | `gameplay.sensor` | `UnX_Booster.ini` | `Boost.FFX / GrantPermanentSensor` | `false` |
 | `gameplay.seymour` * | `UnX_Booster.ini` | `Fun.FFX / PlayableSeymour` | `false` |

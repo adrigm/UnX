@@ -42,6 +42,36 @@ const uint8_t kill_signature [] = {
   0xb8, 0xc8, 0x0d, 0, 0, 0, 0x74, 0x01, 0x47, 0x46
 };
 
+// Read-only field panels. The two save data references must agree about
+// the layout before the counters are used.
+const uint8_t room_signature [] = {
+  0x85, 0xc0, 0x75, 0x36, 0x0f, 0xb7, 0x05, 0, 0, 0, 0,
+  0x50, 0xe8, 0, 0, 0, 0, 0x83, 0xc4, 0x04, 0x85, 0xc0, 0x75, 0x22, 0x8b, 0x0d
+};
+const char room_mask [] = "xxxxxxx????xx????xxxxxxxxx";
+
+const uint8_t captures_signature [] = {
+  0x55, 0x8b, 0xec, 0x8b, 0x45, 0x08, 0x25, 0xff, 0x0f, 0, 0,
+  0x0f, 0xb6, 0x80, 0, 0, 0, 0, 0x5d, 0xc3
+};
+const char captures_mask [] = "xxxxxxxxxxxxxx????xx";
+
+// ATEL field controller, its active flag and field script pointer (+0x48).
+const uint8_t field_signature [] = {
+  0xf6, 0x05, 0, 0, 0, 0, 0x01, 0x8b, 0x15, 0, 0, 0, 0,
+  0x8b, 0xf0, 0x89, 0x75, 0xf4, 0x89, 0x55, 0xf0, 0xc7, 0x05,
+  0, 0, 0, 0, 0, 0, 0, 0, 0x0f, 0x84, 0, 0, 0, 0,
+  0x57, 0x8b, 0x3d, 0, 0, 0, 0, 0x8b, 0x4f, 0x2c, 0x85, 0xc9
+};
+const char field_mask [] = "xx????xxx????xxxxxxxxxx????????xx????xxx????xxxxx";
+
+const uint8_t localization_signature [] = {
+  0x83, 0x3d, 0, 0, 0, 0, 0, 0x75, 0x3a, 0x6a, 0x1c, 0xe8, 0, 0, 0, 0,
+  0x83, 0xc4, 0x04, 0x89, 0x45, 0xf0, 0xc7, 0x45, 0xfc, 0, 0, 0, 0,
+  0x85, 0xc0, 0x74, 0x1b, 0x8b, 0xc8
+};
+const char localization_mask [] = "xx????xxxxxx????xxxxxxxxxxxxxxxxxxx";
+
 const uint8_t ffx2_debug_signature [] = {
   0x38, 0x05, 0, 0, 0, 0, 0x74, 0x04, 0x33, 0xc0,
   0x5d, 0xc3, 0xb8, 0x01, 0, 0, 0, 0x5d, 0xc3
@@ -64,6 +94,10 @@ const uint8_t ffx2_death_signature [] = {
 const char ffx2_death_mask [] = "xx????xxxxxxxx????xxxxx????xx????xxx";
 
 static_assert (sizeof tick_mask - 1 == sizeof tick_signature, "Invalid tick mask");
+static_assert (sizeof room_mask - 1 == sizeof room_signature, "Invalid room mask");
+static_assert (sizeof captures_mask - 1 == sizeof captures_signature, "Invalid capture mask");
+static_assert (sizeof field_mask - 1 == sizeof field_signature, "Invalid field mask");
+static_assert (sizeof localization_mask - 1 == sizeof localization_signature, "Invalid language mask");
 static_assert (sizeof timestop_mask - 1 == sizeof timestop_signature, "Invalid timestop mask");
 static_assert (sizeof ffx2_debug_mask - 1 == sizeof ffx2_debug_signature, "Invalid FFX-2 debug mask");
 static_assert (sizeof ffx2_party_mask - 1 == sizeof ffx2_party_signature, "Invalid FFX-2 party mask");

@@ -13,6 +13,7 @@ function rendererFixture(platform) {
   class Node {
     constructor(tag = 'div') { this.tagName = tag; this.children = []; this.attributes = new Map(); this.listeners = new Map(); this.className = ''; }
     append(...nodes) { this.children.push(...nodes); }
+    get options() { return this.children.filter(node => node.tagName === 'option'); }
     replaceChildren(...nodes) { this.children = nodes; }
     setAttribute(name, value) { this.attributes.set(name, value); }
     getAttribute(name) { return this.attributes.get(name); }
@@ -42,13 +43,44 @@ function rendererFixture(platform) {
   } } });
   const source = fs.readFileSync(path.join(__dirname, '../renderer/app.js'), 'utf8');
   vm.runInContext(source, context);
-  const renderer = vm.runInContext('({ state, defaults, defaultValue, renderSetting, refreshFooter })', context);
+  const renderer = vm.runInContext('({ state, defaults, defaultValue, renderSetting, renderSettings, refreshFooter })', context);
   renderer.state.schema = schema;
   renderer.state.platform = platform;
   renderer.state.values = renderer.defaults();
   renderer.state.saved = { ...renderer.state.values };
   return { ...renderer, document };
 }
+
+test('panel labels and search follow the FFX language without translating INI values', () => {
+  const { state, renderSetting, renderSettings, document } = rendererFixture('win32');
+  state.panelText = {
+    Bestiary: ['Bestiario de capturas', 'R3 para ver los monstruos'],
+    LightningCorner: ['Posición', 'Elige una esquina'],
+    left: 'Arriba a la izquierda', right: 'Arriba a la derecha',
+    restart: 'Al reiniciar', modified: 'MODIFICADO'
+  };
+  const content = document.getElementById('content');
+  for (const search of ['bestiario de capturas', 'monstruos', 'capture bestiary']) {
+    content.replaceChildren();
+    state.search = search;
+    renderSettings(content);
+    assert.equal(content.querySelectorAll('[data-setting]').length, 1);
+    assert.equal(content.querySelector('.setting-label').textContent, state.panelText.Bestiary[0]);
+    assert.equal(content.querySelector('.setting-help').textContent, state.panelText.Bestiary[1]);
+  }
+  const corner = schema.settings.find(item => item.id === 'gameplay.lightningCorner');
+  const card = renderSetting(corner);
+  const select = card.querySelector('[data-setting]');
+  assert.equal(select.options[1].textContent, state.panelText.right);
+  assert.equal(select.value, 'left');
+  select.value = 'right';
+  select.listeners.get('change')();
+  assert.equal(state.values[corner.id], 'right');
+  assert.equal(card.querySelector('.modified-mark').textContent, 'MODIFICADO');
+  assert.equal(card.querySelector('.modified-mark').hidden, false);
+  state.panelText = null;
+  assert.equal(renderSetting(corner).querySelector('.setting-label').textContent, 'Lightning counter position');
+});
 
 test('the Proton cache control stays false and unavailable through busy transitions and default resets', () => {
   const renderer = rendererFixture('linux');

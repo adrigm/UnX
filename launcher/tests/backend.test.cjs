@@ -74,6 +74,65 @@ test('INI edits preserve UTF-16 byte order, comments, unknown entries and line e
   }
 });
 
+test('FFX panel controls follow GameSetting.ini text language independently of voice, including Proton', async () => {
+  const { root, game } = await fixture();
+  const settings = (base) => path.join(base, 'SQUARE ENIX', 'FINAL FANTASY X&X-2 HD Remaster', 'GameSetting.ini');
+  const file = settings(root);
+  const read = async () => (await installer.loadSettings(game, root)).panelText;
+  assert.equal(await read(), null);
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  await fs.writeFile(path.join(game, 'UnX_Language.ini'), '[Language.Master]\nVoice=jp\nVideo=us\n');
+  const labels = new Set();
+  for (const language of ['es', 'fr', 'de', 'it', 'jp', 'kr', 'ch']) {
+    const bytes = ini.encode({ encoding: 'utf16le', bom: true, text: `Language=${language}\r\n` });
+    await fs.writeFile(file, bytes);
+    const text = await read();
+    assert.match(text.Lightning[1], /L3/);
+    assert.match(text.Bestiary[1], /R3/);
+    assert.ok(text.LightningCorner[1] && text.left && text.right && text.restart && text.modified);
+    labels.add(text.Lightning[0]);
+    if (language === 'es') assert.equal(text.Bestiary[0], 'Bestiario de capturas');
+    assert.deepEqual(await fs.readFile(file), bytes);
+  }
+  assert.equal(labels.size, 7);
+  for (const language of ['en', 'bad', '__proto__']) {
+    await fs.writeFile(file, `Language=${language}\n`);
+    assert.equal(await read(), null);
+  }
+  const prefix = path.join(root, 'pfx');
+  const protonFile = settings(path.join(prefix, 'drive_c', 'users', 'steamuser', 'Documents'));
+  await fs.mkdir(path.dirname(protonFile), { recursive: true });
+  await fs.writeFile(protonFile, 'Language=ES\n');
+  Object.assign(installer._test.hooks, { prefix, platform: 'linux' });
+  assert.equal((await read()).Lightning[0], 'Panel de rayos');
+});
+
+test('FFX field panel switches are independent and preserve the last in-game lightning mode', async () => {
+  const { game } = await fixture();
+  const file = path.join(game, 'UnX_Booster.ini');
+  const defaults = (await installer.loadSettings(game)).values;
+  assert.equal(defaults['gameplay.lightningPanel'], true);
+  assert.equal(defaults['gameplay.bestiary'], true);
+  assert.equal(defaults['gameplay.lightningCorner'], 'left');
+  await fs.writeFile(file, ini.encode({ encoding: 'utf16le', bom: true,
+    text: '[Panels.FFX]\r\nLightningMode=0\r\n' }));
+  await installer.installOrUpdate(game, { 'gameplay.lightningPanel': false,
+    'gameplay.lightningCorner': 'right', 'gameplay.bestiary': true });
+  let settings = (await installer.loadSettings(game)).values;
+  assert.equal(settings['gameplay.lightningPanel'], false);
+  assert.equal(settings['gameplay.bestiary'], true);
+  assert.equal(settings['gameplay.lightningCorner'], 'right');
+  await installer.saveSettings(game, { 'gameplay.lightningPanel': true, 'gameplay.bestiary': false });
+  const document = ini.parse(await fs.readFile(file));
+  assert.equal(document.encoding, 'utf16le');
+  assert.equal(ini.get(document, 'Panels.FFX', 'LightningMode'), '0');
+  assert.equal(ini.get(document, 'Panels.FFX', 'Lightning'), 'true');
+  assert.equal(ini.get(document, 'Panels.FFX', 'Bestiary'), 'false');
+  assert.equal(ini.get(document, 'Panels.FFX', 'LightningCorner'), 'right');
+  await assert.rejects(installer.saveSettings(game, { 'gameplay.lightningCorner': 'bottom' }),
+    { code: 'INVALID_SETTING' });
+});
+
 test('install, save, backup restore and uninstall perform actual file round trips', async () => {
   const { game, files } = await fixture();
   const original = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from('; keep me\r\n[SpeedHack.FFX]\r\nMaxSpeed=8\r\nOther=custom\r\n', 'utf16le')]);

@@ -71,7 +71,7 @@ function setupIpc() {
     return selection.canceled ? null : selection.filePaths[0];
   });
   handle('unx:inspect', inspect);
-  handle('unx:load-settings', (gameDir) => services.loadSettings(gameDir));
+  handle('unx:load-settings', (gameDir) => services.loadSettings(gameDir, app.getPath('documents')));
   handle('unx:install', async (gameDir, values) => {
     const result = await services.installOrUpdate(gameDir, values, { payloadDir });
     await rememberFolder(gameDir);
@@ -128,7 +128,7 @@ function setupIpc() {
 async function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1240, height: 880, minWidth: 1000, minHeight: 700, backgroundColor: '#0c1420',
-    title: 'UnX Manager', autoHideMenuBar: true, show: true,
+    title: 'UnX Manager', autoHideMenuBar: true, show: !smokeTest,
     icon: app.isPackaged ? path.join(process.resourcesPath, 'unx.png') : path.join(__dirname, '../assets/unx.png'),
     webPreferences: { preload: path.join(__dirname, '../preload/preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false }
   });

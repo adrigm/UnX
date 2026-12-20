@@ -1,8 +1,27 @@
 # Steam 2026 and SteamOS compatibility
 
-Version: **0.10.0**. The Win32 plugin uses the legacy Special K **0.8.60.2**
+The **0.11.0** Win32 plugin uses the legacy Special K **0.8.60.2**
 runtime, Steam app **359870**, build **25501027**, on Windows or under Steam
-Proton. The accompanying manager is **1.0.1**.
+Proton. The accompanying manager is **1.1.0**.
+
+## FFX field panels
+
+The [two new panels](docs/FFX-PANELS.md) use the existing Direct3D 11 and
+Special K ImGui path. They only install their frame hook in FFX when at least
+one panel is enabled. Both panels require the known memory layout, four
+unique signatures, matching save offsets and the original game archive.
+The plugin reads the field data and writes the display preference to its INI.
+
+On Windows, automatic controller selection also checks other XInput pads and
+native DualSense, DualSense Edge and DualShock 4 controllers for panel actions.
+Wine and Proton retain the existing UnX input slot. The cache workaround,
+Proton DLL overrides and speed-control code are unchanged.
+
+Windows validation covered the two in-game panels, controller actions, live
+streak changes and region changes. The test suite checks the 1280 × 800
+layout and Proton settings separately. The new overlay still needs a live
+Steam Deck test. Disable both switches in Gameplay and restart FFX to isolate
+the new hook if a problem occurs.
 
 ## SteamOS startup fix
 

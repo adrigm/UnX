@@ -3,7 +3,7 @@
     {
       "id": "gameplay",
       "label": "Gameplay",
-      "description": "FFX speed boost, party AP, Sensor, and character options."
+      "description": "FFX field panels, speed boost, party AP, Sensor, and character options."
     },
     {
       "id": "languages",
@@ -32,6 +32,46 @@
     }
   ],
   "settings": [
+    {
+      "id": "gameplay.lightningPanel",
+      "category": "gameplay",
+      "label": "Lightning dodge counter",
+      "description": "In the Thunder Plains, press L3 to cycle through compact, full and off. UnX remembers your last choice.",
+      "type": "boolean",
+      "default": true,
+      "file": "UnX_Booster.ini",
+      "section": "Panels.FFX",
+      "key": "Lightning",
+      "restartRequired": true
+    },
+    {
+      "id": "gameplay.bestiary",
+      "category": "gameplay",
+      "label": "Capture bestiary",
+      "description": "Press R3 to see local fiends and your capture counts on the right. Press R3 or Circle/B to close.",
+      "type": "boolean",
+      "default": true,
+      "file": "UnX_Booster.ini",
+      "section": "Panels.FFX",
+      "key": "Bestiary",
+      "restartRequired": true
+    },
+    {
+      "id": "gameplay.lightningCorner",
+      "category": "gameplay",
+      "label": "Lightning counter position",
+      "description": "Choose a top corner. The counter moves to the left while the bestiary is open.",
+      "type": "select",
+      "options": [
+        { "value": "left", "label": "Top left" },
+        { "value": "right", "label": "Top right" }
+      ],
+      "default": "left",
+      "file": "UnX_Booster.ini",
+      "section": "Panels.FFX",
+      "key": "LightningCorner",
+      "restartRequired": true
+    },
     {
       "id": "gameplay.partyAp",
       "category": "gameplay",
@@ -500,7 +540,7 @@
       "id": "input.gamepadSlot",
       "category": "input",
       "label": "Controller slot",
-      "description": "Choose the XInput controller used by UnX shortcuts. Automatic currently selects slot 0.",
+      "description": "Automatic uses XInput slot 0. On Windows, the FFX panels also listen to other XInput, DualSense and DualShock 4 controllers in this mode.",
       "type": "select",
       "default": -1,
       "file": "UnX.ini",

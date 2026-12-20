@@ -51,6 +51,13 @@ struct unx_config_s
   } cheat;
 
   struct {
+    bool lightning = true;
+    bool bestiary = true;
+    std::wstring lightning_corner = L"left";
+    int lightning_mode = 1;
+  } panels;
+
+  struct {
   } compatibility;
 
   struct textures_s {
@@ -141,6 +148,8 @@ struct unx_config_s
 
 extern unx_config_s config;
 
+void UNX_SaveLightningMode (int mode);
+bool UNX_IsWineRuntime (void);
 bool UNX_LoadConfig (std::wstring name         = L"UnX");
 void UNX_SaveConfig (std::wstring name         = L"UnX",
                      bool         close_config = false);

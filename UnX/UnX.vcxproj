@@ -51,6 +51,7 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <AdditionalIncludeDirectories>$(ProjectDir)..\third_party;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
     </ClCompile>
     <Link>
@@ -165,6 +166,13 @@
     <ClInclude Include="command.h" />
     <ClInclude Include="config.h" />
     <ClInclude Include="display.h" />
+    <ClInclude Include="game_archive.h" />
+    <ClInclude Include="panel_state.h" />
+    <ClInclude Include="panel_memory.h" />
+    <ClInclude Include="panel_text.h" />
+    <ClInclude Include="panel_art.h" />
+    <ClInclude Include="panel_render.h" />
+    <ClInclude Include="panel_overlay.h" />
     <ClInclude Include="DLL_VERSION.H" />
     <ClInclude Include="hook.h" />
     <ClInclude Include="ini.h" />
@@ -179,6 +187,15 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="cheat.cpp" />
+    <ClCompile Include="game_archive.cpp" />
+    <ClCompile Include="panel_text.cpp" />
+    <ClCompile Include="panel_art.cpp" />
+    <ClCompile Include="panel_portrait.cpp">
+      <FloatingPointModel>Precise</FloatingPointModel>
+    </ClCompile>
+    <ClCompile Include="panel_render.cpp" />
+    <ClCompile Include="panel_overlay.cpp" />
+    <ClCompile Include="..\third_party\miniz\miniz_tinfl.c" />
     <ClCompile Include="command.cpp" />
     <ClCompile Include="compatibility.cpp" />
     <ClCompile Include="config.cpp" />

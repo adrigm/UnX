@@ -7,6 +7,7 @@ const ini = require('./ini.cjs');
 const steam = require('./steam.cjs');
 const transaction = require('./transactions.cjs');
 const { loadPayload } = require('./payload.cjs');
+const { panelLanguage } = require('./panel-language.cjs');
 const { ServiceError, contained, relativePath, readOptional, sha256, atomicWrite, exists } = require('./paths.cjs');
 
 const STATE_PATH = '.unx-manager/state.json';
@@ -120,13 +121,14 @@ async function readSettings(root) {
   return { documents, values, warnings, validValues };
 }
 
-async function loadSettings(gameDirectory) {
-  const { info } = await context(gameDirectory, false, false);
+async function loadSettings(gameDirectory, userDocuments) {
+  const { info, roots } = await context(gameDirectory, false, false);
   const { values, warnings, documents } = await readSettings(info.path);
   const cacheWarning = protonCacheWarning(documents);
   if (cacheWarning) warnings.push(cacheWarning);
   if (protonCacheRestricted()) values['textures.cache'] = false;
-  return { values, warnings };
+  const panelText = await panelLanguage(userDocuments, roots.proton);
+  return { values, warnings, panelText };
 }
 
 function validateValue(setting, value) {

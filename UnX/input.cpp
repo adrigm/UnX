@@ -39,6 +39,7 @@
 #include "parameter.h"
 
 #include "input.h"
+#include "panel_overlay.h"
 
 #include <cstdint>
 #include <queue>
@@ -1416,6 +1417,57 @@ UNX_PollAxis (int axis, const JOYINFOEX& joy_ex, const JOYCAPSW& caps)
 }
 
 
+// FFX can be using a native Sony pad while an unrelated XInput controller
+// occupies slot 0. Read both, without changing FFX's controller assignment
+// or re-routing any movement / legacy UnX shortcuts.
+static void
+PollFieldPanels (const XINPUT_GAMEPAD* primary, DWORD now)
+{
+  using namespace unx::panels;
+  if (!Enabled ()) return;
+
+  PadFrame pads;
+  const auto add = [&pads] (const XINPUT_GAMEPAD& pad) {
+    pads.add (pad.wButtons, pad.bLeftTrigger > 30 || pad.bRightTrigger > 30);
+  };
+  if (primary) add (*primary);
+  if (unx::window.active && ScanExtraPads (config.input.gamepad_slot, UNX_IsWineRuntime ()))
+  {
+    // Special K already throttles polling of disconnected XInput slots.
+    if (SK_XInput_PollController && !gamepad.legacy)
+      for (int slot = 1; slot < 4; ++slot)
+      {
+        XINPUT_STATE other = {};
+        if (SK_XInput_PollController (slot, &other)) add (other.Gamepad);
+      }
+
+    static DWORD scanned = 0;
+    static std::vector<UINT> sony;
+    if (!scanned || now - scanned >= 2000)
+    {
+      scanned = now;
+      sony.clear ();
+      const UINT count = joyGetNumDevs ();
+      for (UINT id = 0; id < count; ++id)
+      {
+        JOYCAPSW caps = {};
+        if (joyGetDevCapsW (id, &caps, sizeof caps) == JOYERR_NOERROR &&
+            SonyPad (caps.wMid, caps.wPid) && caps.wNumButtons >= 12)
+          sony.push_back (id);
+      }
+    }
+    for (UINT id : sony)
+    {
+      JOYINFOEX joy = {};
+      joy.dwSize = sizeof joy;
+      joy.dwFlags = JOY_RETURNBUTTONS;
+      if (joyGetPosEx (id, &joy) == JOYERR_NOERROR)
+        pads.sony (joy.dwButtons);
+    }
+  }
+  Poll (pads);
+}
+
 #define UNX_SendScancodeMake(vk,x)   { keybd_event ((vk), (x), KEYEVENTF_SCANCODE,                   0); }
 #define UNX_SendScancodeBreak(vk, y) { keybd_event ((vk), (y), KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP, 0); }
 
@@ -1439,6 +1491,7 @@ UNX_PollInput (void)
 {
   if ( ((! SK_XInput_PollController) && (! gamepad.legacy)) )
   {
+    PollFieldPanels (nullptr, timeGetTime ());
     return;
   }
 
@@ -1473,6 +1526,7 @@ UNX_PollInput (void)
   // Do Not Handle Input While We Do Not Have Focus
   if (! unx::window.active)
   {
+    unx::panels::Poll ({});
     return;
   }
 
@@ -1523,7 +1577,13 @@ UNX_PollInput (void)
                   joy_ex.dwFlags = JOY_RETURNALL      | JOY_RETURNPOVCTS |
                                    JOY_RETURNCENTERED | JOY_USEDEADZONE;
 
-        joyGetPosEx (JOYSTICKID1, &joy_ex);
+        if (joyGetPosEx (JOYSTICKID1, &joy_ex) != JOYERR_NOERROR)
+        {
+          xi_ret = ERROR_DEVICE_NOT_CONNECTED;
+          last_xi_poll = dwTimeNow;
+          PollFieldPanels (nullptr, dwTimeNow);
+          return;
+        }
 
         xi_state.Gamepad.bLeftTrigger  = 0;//joy_ex.dwUpos > 0;
         xi_state.Gamepad.bRightTrigger = 0;//joy_ex.dwVpos > 0;
@@ -1560,19 +1620,15 @@ UNX_PollInput (void)
         if (UNX_PollAxis (gamepad.remap.buttons.RS, joy_ex, caps) > 190)
           xi_state.Gamepad.wButtons |= XINPUT_GAMEPAD_RIGHT_THUMB;
 
-        if (joy_ex.dwPOV == JOY_POVFORWARD)
-          xi_state.Gamepad.wButtons |= XINPUT_GAMEPAD_DPAD_UP;
-        if (joy_ex.dwPOV & JOY_POVBACKWARD)
-          xi_state.Gamepad.wButtons |= XINPUT_GAMEPAD_DPAD_DOWN;
-        if (joy_ex.dwPOV & JOY_POVLEFT)
-          xi_state.Gamepad.wButtons |= XINPUT_GAMEPAD_DPAD_LEFT;
-        if (joy_ex.dwPOV & JOY_POVRIGHT)
-          xi_state.Gamepad.wButtons |= XINPUT_GAMEPAD_DPAD_RIGHT;
+        if (caps.wCaps & JOYCAPS_HASPOV)
+          xi_state.Gamepad.wButtons |= unx::panels::PovButtons (joy_ex.dwPOV);
       }
 
       last_xi_poll = dwTimeNow;
     }
   }
+
+  PollFieldPanels (xi_ret == ERROR_SUCCESS ? &xi_state.Gamepad : nullptr, dwTimeNow);
 
   if (xi_state.Gamepad.bLeftTrigger > 30)
     xi_state.Gamepad.wButtons |= XINPUT_GAMEPAD_LEFT_TRIGGER;

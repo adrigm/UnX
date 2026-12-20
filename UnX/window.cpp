@@ -27,6 +27,7 @@
 #include "log.h"
 #include "hook.h"
 #include "game_memory.h"
+#include "panel_overlay.h"
 
 #include "cheat.h"
 
@@ -345,6 +346,8 @@ UNX_InstallWindowHook (HWND hWnd)
   extern HMODULE hInjectorDLL;
 
   unx::window.hwnd = hWnd;
+
+  unx::panels::Install ();
 
   UNX_CreateDLLHook2 ( config.system.injector.c_str (),
                        "SK_BeginBufferSwap",
