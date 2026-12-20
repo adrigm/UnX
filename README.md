@@ -3,6 +3,8 @@ Technical Fixes and Enhancements for ***Final Fantasy X | X-2 HD Remaster***
 
 ### FFX field panels in UnX 0.11.0 and Manager 1.1.0
 
+[Download UnX 0.11.0 for Windows, Linux and Steam Deck](https://github.com/adrigm/UnX/releases/tag/v0.11.0) · [Release notes](docs/RELEASE-0.11.0.md)
+
 Open **Gameplay** in [UnX Manager](launcher/README.md) to enable either
 panel independently. Both are on by default and use the game's text language.
 
